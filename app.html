@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apoio Diário</title>
+  <style>
+    :root {
+      --navy: #161d6f;
+      --bg: #f3f2ee;
+      --card: #d5dbe2;
+      --card-shadow: #b8c1cc;
+      --surface: #ffffff;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --muted: #334155;
+      --danger: #ef2323;
+      --danger-shadow: #b91c1c;
+      --success-bg: #dcfce7;
+      --success-border: #15803d;
+      --alert-bg: #fef3c7;
+      --alert-border: #d97706;
+      --font-scale: 1;
+    }
+
+    body.high-contrast {
+      --navy: #090d2e;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-shadow: #090d16;
+      --surface: #1e293b;
+      --border: #e2e8f0;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --danger: #dc2626;
+      --danger-shadow: #7f1d1d;
+      --success-bg: #14532d;
+      --success-border: #4ade80;
+      --alert-bg: #451a03;
+      --alert-border: #fbbf24;
+    }
+
+    body.calm-mode .tile-btn,
+    body.calm-mode .emergency-btn {
+      box-shadow: none !important;
+      transition: none !important;
+    }
+
+    body.calm-mode .nav-btn.active .nav-circle {
+      transform: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.45;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    }
+
+    .top-bar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-icon-btn {
+      background: transparent;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      min-width: 44px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .top-title {
+      font-weight: 700;
+      font-size: 1.05em;
+      text-align: center;
+    }
+
+    .acc-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .acc-chip {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.85em;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .acc-chip.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .reminder-banner {
+      background: var(--alert-bg);
+      border: 2px solid var(--alert-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reminder-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .next-up-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.92em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .tile-btn {
+      background: var(--card);
+      border: none;
+      border-radius: 18px;
+      min-height: 140px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--card-shadow);
+      color: var(--text);
+      text-align: center;
+      position: relative;
+    }
+
+    .tile-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--card-shadow);
+    }
+
+    .tile-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .tile-label {
+      font-size: 1.12em;
+      font-weight: 700;
+    }
+
+    .tile-badge {
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .emergency-btn {
+      width: 100%;
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 1.18em;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--danger-shadow);
+      margin-top: auto;
+    }
+
+    .emergency-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--danger-shadow);
+    }
+
+    .emergency-badge {
+      background: #ffffff;
+      color: var(--danger);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.22em;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.95em;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .btn-success {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .list-item.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9em;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.9em;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .feeling-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .feeling-btn.active {
+      background: #dbeafe;
+      color: #0f172a;
+      border-color: var(--navy);
+    }
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95em;
+      min-height: 44px;
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .login-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .bottom-nav {
+      background: var(--navy);
+      padding: 10px 14px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 4px;
+    }
+
+    .nav-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      color: #0f172a;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-btn[data-tab="home"] .nav-circle {
+      background: #f472b6;
+    }
+
+    .nav-btn[data-tab="routine"] .nav-circle {
+      background: #facc15;
+    }
+
+    .nav-btn[data-tab="family"] .nav-circle {
+      background: #38bdf8;
+    }
+
+    .nav-btn[data-tab="caregiver"] .nav-circle {
+      background: #4ade80;
+    }
+
+    .nav-btn.active .nav-circle {
+      border-color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div>
+      <header class="top-bar">
+        <button id="btn-top-left" class="top-icon-btn" type="button" title="Medicamentos e alertas" onclick="openSection('meds')">🔔</button>
+        <span class="top-title" id="header-title">Apoio Diário</span>
+        <button id="btn-logout" class="top-icon-btn hidden" type="button" title="Sair da conta" onclick="logout()">Sair</button>
+      </header>
+
+      <div class="acc-strip" aria-label="Opções de acessibilidade">
+        <div style="display:flex; gap:6px;">
+          <button class="acc-chip" type="button" onclick="changeFont(0.1)">A+</button>
+          <button class="acc-chip" type="button" onclick="changeFont(-0.1)">A-</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-contrast" class="acc-chip" type="button" onclick="toggleContrast()">Contraste</button>
+          <button id="btn-calm" class="acc-chip" type="button" onclick="toggleCalm()">Calmo</button>
+          <button id="btn-sound" class="acc-chip active" type="button" onclick="toggleSound()">Som: Ligado</button>
+        </div>
+      </div>
+
+      <main class="main-area">
+        <!-- TELA DE LOGIN -->
+        <section id="screen-login" class="panel" aria-label="Acesso ao aplicativo">
+          <div>
+            <h2 class="panel-title">Entrar no Apoio Diário</h2>
+            <p class="muted">Escolha como você vai acessar hoje.</p>
+          </div>
+
+          <div class="login-tabs" role="tablist">
+            <button id="tab-login-cared" class="btn login-tab active" type="button" onclick="switchLoginTab('cared')">
+              Pessoa Cuidada
+            </button>
+            <button id="tab-login-caregiver" class="btn login-tab" type="button" onclick="switchLoginTab('caregiver')">
+              Cuidador
+            </button>
+          </div>
+
+          <!-- Acesso Pessoa Cuidada -->
+          <div id="login-form-cared" class="form-col" style="border-top:none; padding-top:0;">
+            <label for="in-cared-name"><strong>Nome da pessoa cuidada</strong></label>
+            <input id="in-cared-name" type="text" placeholder="Ex.: Dona Maria" />
+
+            <label for="in-cared-pin"><strong>PIN simples (4 dígitos)</strong></label>
+            <input id="in-cared-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Padrão: 1234" />
+
+            <p id="login-cared-error" class="error-msg hidden"></p>
+            <button class="btn btn-primary" type="button" onclick="loginCared()">Entrar como Pessoa Cuidada</button>
+          </div>
+
+          <!-- Acesso Cuidador -->
+          <div id="login-form-caregiver" class="form-col hidden" style="border-top:none; padding-top:0;">
+            <label for="in-cg-email"><strong>E-mail do cuidador</strong></label>
+            <input id="in-cg-email" type="email" placeholder="cuidador@exemplo.com" />
+
+            <label for="in-cg-password"><strong>Senha</strong></label>
+            <input id="in-cg-password" type="password" placeholder="Digite sua senha" />
+
+            <p id="login-cg-error" class="error-msg hidden"></p>
+            <button class="btn btn-primary" type="button" onclick="loginCaregiver()">Entrar como Cuidador</button>
+            <button class="btn" type="button" onclick="registerCaregiver()">Criar conta de Cuidador</button>
+            <span class="muted">Dica de teste: crie uma conta ou use qualquer e-mail e senha na primeira vez.</span>
+          </div>
+        </section>
+
+        <!-- ALERTA ATIVO DE MEDICAÇÃO -->
+        <section id="med-alert-banner" class="reminder-banner hidden" aria-live="assertive">
+          <div>
+            <strong>💊 Hora do medicamento!</strong>
+            <div id="med-alert-text" class="muted"></div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-success" type="button" onclick="confirmAlertMed()">✓ Marcar Tomado</button>
+            <button class="btn" type="button" onclick="snoozeAlertMed()">Lembrar em 10 min</button>
+          </div>
+        </section>
+
+        <!-- PRÓXIMO ITEM PREVISÍVEL -->
+        <div id="next-up-bar" class="next-up-card hidden">
+          <span class="muted">Próximo:</span>
+          <strong id="next-up-text">Carregando...</strong>
+        </div>
+
+        <!-- TELA INICIAL -->
+        <section id="screen-home" class="home-grid hidden" aria-label="Funções principais">
+          <button class="tile-btn" type="button" onclick="openSection('meds')">
+            <span class="tile-icon">💊</span>
+            <span class="tile-label">Medicamentos</span>
+            <span class="tile-badge" id="badge-meds">0 pendentes</span>
+          </button>
+
+          <button class="tile-btn" type="button" onclick="openSection('appointments')">
+            <span class="tile-icon">🩺</span>
+            <span class="tile-label">Consultas</span>
+            <span class="tile-badge" id="badge-appointments">0</span>
+          </button>
+
+          <button class="tile-btn" type="button" onclick="openSection('tasks')">
+            <span class="tile-icon">📋</span>
+            <span class="tile-label">Tarefas</span>
+            <span class="tile-badge" id="badge-tasks">0</span>
+          </button>
+
+          <button class="tile-btn" type="button" onclick="openSection('activities')">
+            <span class="tile-icon">🏃</span>
+            <span class="tile-label">Atividades</span>
+            <span class="tile-badge" id="badge-activities">0</span>
+          </button>
+
+          <button class="tile-btn" type="button" onclick="openSection('family')">
+            <span class="tile-icon">🧑‍🧑‍🧒‍🧒</span>
+            <span class="tile-label">Família</span>
+            <span class="tile-badge" id="badge-family">Contatos</span>
+          </button>
+
+          <button class="tile-btn" type="button" onclick="openSection('feeling')">
+            <span class="tile-icon">😄</span>
+            <span class="tile-label">Como me sinto</span>
+            <span class="tile-badge" id="badge-feeling">Registrar</span>
+          </button>
+        </section>
+
+        <!-- TELA DE FUNÇÃO SELECIONADA -->
+        <section id="screen-detail" class="panel hidden" aria-live="polite">
+          <div class="panel-header">
+            <h2 class="panel-title" id="detail-title"></h2>
+            <button class="btn" type="button" onclick="goHome()">← Voltar</button>
+          </div>
+          <div id="detail-body"></div>
+        </section>
+
+        <!-- TELA DO CUIDADOR -->
+        <section id="screen-caregiver" class="hidden" aria-label="Painel do cuidador">
+          <div class="panel" style="gap: 18px;">
+            <div class="panel-header">
+              <h2 class="panel-title">Painel do Cuidador</h2>
+              <button class="btn" type="button" onclick="goHome()">← Início</button>
+            </div>
+
+            <div class="form-col" style="border-top:none; padding-top:0;">
+              <strong>🔐 Segurança e PIN da Pessoa Cuidada</strong>
+              <span class="muted" id="cg-account-info"></span>
+              <input id="in-new-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN de 4 dígitos (ex.: 1234)" />
+              <button class="btn" type="button" onclick="updateCaredPin()">Atualizar PIN da Pessoa Cuidada</button>
+            </div>
+
+            <div>
+              <strong>Estado emocional recente ("Como me sinto"):</strong>
+              <div id="cg-feeling-history" class="list-stack" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="form-col">
+              <strong>💊 Medicação (com horário HH:MM para alerta)</strong>
+              <div id="cg-list-meds" class="list-stack"></div>
+              <input id="in-med-title" type="text" placeholder="Nome e quantidade (ex.: Losartana 50mg — 1 comp.)" />
+              <input id="in-med-meta" type="time" />
+              <button class="btn btn-primary" type="button" onclick="addEntry('meds', 'in-med-title', 'in-med-meta')">Adicionar Medicação</button>
+            </div>
+
+            <div class="form-col">
+              <strong>🩺 Consultas e Exames</strong>
+              <div id="cg-list-appointments" class="list-stack"></div>
+              <input id="in-app-title" type="text" placeholder="Consulta/exame e profissional" />
+              <input id="in-app-meta" type="text" placeholder="Quando e onde (ex.: Amanhã às 09h — Clínica)" />
+              <button class="btn btn-primary" type="button" onclick="addEntry('appointments', 'in-app-title', 'in-app-meta')">Adicionar Consulta</button>
+            </div>
+
+            <div class="form-col">
+              <strong>📋 Tarefas de Suporte</strong>
+              <div id="cg-list-tasks" class="list-stack"></div>
+              <input id="in-task-title" type="text" placeholder="Tarefa cotidiana / suporte" />
+              <input id="in-task-meta" type="text" placeholder="Momento do dia (ex.: Manhã)" />
+              <button class="btn btn-primary" type="button" onclick="addEntry('tasks', 'in-task-title', 'in-task-meta')">Adicionar Tarefa</button>
+            </div>
+
+            <div class="form-col">
+              <strong>🏃 Atividades Físicas</strong>
+              <div id="cg-list-activities" class="list-stack"></div>
+              <input id="in-act-title" type="text" placeholder="Atividade física" />
+              <input id="in-act-meta" type="text" placeholder="Horário ou duração" />
+              <button class="btn btn-primary" type="button" onclick="addEntry('activities', 'in-act-title', 'in-act-meta')">Adicionar Atividade</button>
+            </div>
+
+            <div class="form-col">
+              <strong>🧑‍🧑‍🧒‍🧒 Contatos da Família</strong>
+              <div id="cg-list-family" class="list-stack"></div>
+              <input id="in-fam-name" type="text" placeholder="Nome e parentesco (ex.: Maria — Filha)" />
+              <input id="in-fam-phone" type="tel" placeholder="Telefone (ex.: 11999999999)" />
+              <button class="btn btn-primary" type="button" onclick="addFamilyContact()">Adicionar Familiar</button>
+            </div>
+
+            <div class="form-col">
+              <strong>🆘 Número de Emergência</strong>
+              <input id="in-emerg-phone" type="tel" placeholder="Ex.: 192" />
+              <button class="btn" type="button" onclick="saveEmergencyPhone()">Salvar Número de Emergência</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTÃO DE EMERGÊNCIA (sempre disponível) -->
+        <button id="btn-emergency" class="emergency-btn" type="button" onclick="triggerEmergency()">
+          <span class="emergency-badge">!</span>
+          <span id="emergency-label">EMERGÊNCIA (192)</span>
+        </button>
+      </main>
+    </div>
+
+    <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Navegação inferior">
+      <button class="nav-btn active" data-tab="home" type="button" onclick="goHome()">
+        <span class="nav-circle">🏠</span>
+        <span>Início</span>
+      </button>
+      <button class="nav-btn" data-tab="routine" type="button" onclick="openSection('meds')">
+        <span class="nav-circle">💊</span>
+        <span>Rotina</span>
+      </button>
+      <button class="nav-btn" data-tab="family" type="button" onclick="openSection('family')">
+        <span class="nav-circle">📞</span>
+        <span>Família</span>
+      </button>
+      <button class="nav-btn" data-tab="caregiver" type="button" onclick="openCaregiver()">
+        <span class="nav-circle">👤</span>
+        <span>Cuidador</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "apoio_diario_auth_v4";
+
+    const FEELINGS = [
+      { emoji: "😊", label: "Bem" },
+      { emoji: "😌", label: "Calmo" },
+      { emoji: "😐", label: "Mais ou menos" },
+      { emoji: "😟", label: "Preciso de apoio" }
+    ];
+
+    const initialData = {
+      fontScale: 1,
+      highContrast: false,
+      calmMode: false,
+      soundEnabled: true,
+      emergencyPhone: "192",
+      caredName: "Pessoa Cuidada",
+      caredPin: "1234",
+      caregiverAccount: null, // { email, password }
+      session: null, // { role: "cared" | "caregiver", user: string }
+      feelingsHistory: [],
+      meds: [
+        { id: 1, title: "Losartana 50mg — 1 comprimido", meta: "08:00", done: false, snoozedUntil: null }
+      ],
+      appointments: [
+        { id: 2, title: "Exame de rotina — Dra. Carla", meta: "Amanhã às 09:00 — Clínica Central", done: false }
+      ],
+      tasks: [
+        { id: 3, title: "Tomar água e café da manhã", meta: "Manhã", done: false }
+      ],
+      activities: [
+        { id: 4, title: "Alongamento leve (10 min)", meta: "16:30", done: false }
+      ],
+      family: [
+        { id: 101, name: "Familiar de confiança", phone: "11999999999" }
+      ]
+    };
+
+    let state = loadState();
+    let activeSection = null;
+    let currentAlertMedId = null;
+    let notifiedToday = {};
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return {
+          ...initialData,
+          ...parsed,
+          meds: parsed?.meds ?? initialData.meds,
+          appointments: parsed?.appointments ?? initialData.appointments,
+          tasks: parsed?.tasks ?? initialData.tasks,
+          activities: parsed?.activities ?? initialData.activities,
+          family: parsed?.family ?? initialData.family,
+          feelingsHistory: parsed?.feelingsHistory ?? []
+        };
+      } catch {
+        return { ...initialData };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function playGentleChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch {}
+    }
+
+    function applyAccessibility() {
+      document.documentElement.style.setProperty("--font-scale", state.fontScale);
+      document.body.classList.toggle("high-contrast", Boolean(state.highContrast));
+      document.body.classList.toggle("calm-mode", Boolean(state.calmMode));
+      document.getElementById("btn-contrast").classList.toggle("active", Boolean(state.highContrast));
+      document.getElementById("btn-calm").classList.toggle("active", Boolean(state.calmMode));
+      const soundBtn = document.getElementById("btn-sound");
+      soundBtn.classList.toggle("active", Boolean(state.soundEnabled));
+      soundBtn.textContent = state.soundEnabled ? "Som: Ligado" : "Som: Mudo";
+      document.getElementById("emergency-label").textContent = `EMERGÊNCIA (${state.emergencyPhone})`;
+      const emergInput = document.getElementById("in-emerg-phone");
+      if (emergInput && document.activeElement !== emergInput) {
+        emergInput.value = state.emergencyPhone;
+      }
+    }
+
+    function changeFont(delta) {
+      state.fontScale = Math.min(1.35, Math.max(0.9, Number((state.fontScale + delta).toFixed(2))));
+      applyAccessibility();
+      saveState();
+    }
+
+    function toggleContrast() {
+      state.highContrast = !state.highContrast;
+      applyAccessibility();
+      saveState();
+    }
+
+    function toggleCalm() {
+      state.calmMode = !state.calmMode;
+      applyAccessibility();
+      saveState();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      applyAccessibility();
+      saveState();
+    }
+
+    function switchLoginTab(tab) {
+      const isCared = tab === "cared";
+      document.getElementById("tab-login-cared").classList.toggle("active", isCared);
+      document.getElementById("tab-login-caregiver").classList.toggle("active", !isCared);
+      document.getElementById("login-form-cared").classList.toggle("hidden", !isCared);
+      document.getElementById("login-form-caregiver").classList.toggle("hidden", isCared);
+      document.getElementById("login-cared-error").classList.add("hidden");
+      document.getElementById("login-cg-error").classList.add("hidden");
+    }
+
+    function showError(elId, msg) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function loginCared() {
+      const nameInput = document.getElementById("in-cared-name").value.trim();
+      const pinInput = document.getElementById("in-cared-pin").value.trim() || "1234";
+
+      if (pinInput !== state.caredPin) {
+        showError("login-cared-error", `PIN incorreto. Tente novamente (PIN atual: ${state.caredPin}).`);
+        return;
+      }
+
+      if (nameInput) {
+        state.caredName = nameInput;
+      }
+      state.session = { role: "cared", user: state.caredName };
+      saveState();
+      enterApp();
+    }
+
+    function registerCaregiver() {
+      const email = document.getElementById("in-cg-email").value.trim().toLowerCase();
+      const password = document.getElementById("in-cg-password").value;
+
+      if (!email || !password || password.length < 4) {
+        showError("login-cg-error", "Informe um e-mail válido e uma senha com pelo menos 4 caracteres.");
+        return;
+      }
+
+      state.caregiverAccount = { email, password };
+      state.session = { role: "caregiver", user: email };
+      saveState();
+      enterApp();
+    }
+
+    function loginCaregiver() {
+      const email = document.getElementById("in-cg-email").value.trim().toLowerCase();
+      const password = document.getElementById("in-cg-password").value;
+
+      if (!email || !password) {
+        showError("login-cg-error", "Preencha e-mail e senha para entrar.");
+        return;
+      }
+
+      if (!state.caregiverAccount) {
+        // Facilita o primeiro teste criando a conta local
+        state.caregiverAccount = { email, password };
+        state.session = { role: "caregiver", user: email };
+        saveState();
+        enterApp();
+        return;
+      }
+
+      if (state.caregiverAccount.email !== email || state.caregiverAccount.password !== password) {
+        showError("login-cg-error", "E-mail ou senha incorretos.");
+        return;
+      }
+
+      state.session = { role: "caregiver", user: email };
+      saveState();
+      enterApp();
+    }
+
+    function logout() {
+      state.session = null;
+      saveState();
+      showLoginScreen();
+    }
+
+    function updateCaredPin() {
+      const newPin = document.getElementById("in-new-pin").value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        alert("Digite exatamente 4 números para o PIN.");
+        return;
+      }
+      state.caredPin = newPin;
+      document.getElementById("in-new-pin").value = "";
+      saveState();
+      renderCaregiver();
+      alert("PIN da pessoa cuidada atualizado!");
+    }
+
+    function showLoginScreen() {
+      document.getElementById("screen-login").classList.remove("hidden");
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-detail").classList.add("hidden");
+      document.getElementById("screen-caregiver").classList.add("hidden");
+      document.getElementById("next-up-bar").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("header-title").textContent = "Apoio Diário";
+    }
+
+    function enterApp() {
+      if (!state.session) {
+        showLoginScreen();
+        return;
+      }
+      document.getElementById("screen-login").classList.add("hidden");
+      document.getElementById("next-up-bar").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+
+      if (state.session.role === "caregiver") {
+        openCaregiver();
+      } else {
+        goHome();
+      }
+    }
+
+    function saveEmergencyPhone() {
+      const val = document.getElementById("in-emerg-phone").value.trim();
+      if (!val) return;
+      state.emergencyPhone = val;
+      saveState();
+      applyAccessibility();
+      alert("Número de emergência atualizado!");
+    }
+
+    function setActiveNav(tab) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    function goHome() {
+      if (!state.session) return showLoginScreen();
+      activeSection = null;
+      document.getElementById("screen-home").classList.remove("hidden");
+      document.getElementById("screen-detail").classList.add("hidden");
+      document.getElementById("screen-caregiver").classList.add("hidden");
+      document.getElementById("header-title").textContent = `Apoio Diário • ${state.caredName}`;
+      setActiveNav("home");
+      renderHomeMeta();
+    }
+
+    function openCaregiver() {
+      if (!state.session) return showLoginScreen();
+      if (state.session.role !== "caregiver") {
+        alert("Acesse a aba 'Cuidador' na tela de login para gerenciar os cadastros.");
+        return;
+      }
+      activeSection = "caregiver";
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-detail").classList.add("hidden");
+      document.getElementById("screen-caregiver").classList.remove("hidden");
+      document.getElementById("header-title").textContent = "Cuidador";
+      setActiveNav("caregiver");
+      renderCaregiver();
+    }
+
+    function openSection(section) {
+      if (!state.session) return showLoginScreen();
+      activeSection = section;
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-caregiver").classList.add("hidden");
+      document.getElementById("screen-detail").classList.remove("hidden");
+      setActiveNav(section === "family" ? "family" : "routine");
+      renderDetail();
+    }
+
+    function triggerEmergency() {
+      const ok = confirm(`Deseja ligar para a emergência (${state.emergencyPhone})?`);
+      if (ok) {
+        window.location.href = `tel:${state.emergencyPhone}`;
+      }
+    }
+
+    function setFeeling(emoji, label) {
+      const now = new Date();
+      const time = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      state.feelingsHistory.unshift({ id: Date.now(), emoji, label, time });
+      state.feelingsHistory = state.feelingsHistory.slice(0, 8);
+      saveState();
+      renderDetail();
+      renderHomeMeta();
+    }
+
+    function toggleDone(category, id) {
+      state[category] = state[category].map(item =>
+        item.id === id ? { ...item, done: !item.done, snoozedUntil: null } : item
+      );
+      if (currentAlertMedId === id && category === "meds") {
+        currentAlertMedId = null;
+        document.getElementById("med-alert-banner").classList.add("hidden");
+      }
+      saveState();
+      renderHomeMeta();
+      if (activeSection === category) renderDetail();
+    }
+
+    function addEntry(category, titleId, metaId) {
+      const titleEl = document.getElementById(titleId);
+      const metaEl = document.getElementById(metaId);
+      const title = titleEl.value.trim();
+      const meta = metaEl.value.trim() || "Hoje";
+      if (!title) {
+        alert("Digite a descrição antes de adicionar.");
+        titleEl.focus();
+        return;
+      }
+
+      state[category].push({ id: Date.now(), title, meta, done: false, snoozedUntil: null });
+      titleEl.value = "";
+      metaEl.value = "";
+      saveState();
+      renderCaregiver();
+      renderHomeMeta();
+    }
+
+    function removeEntry(category, id) {
+      state[category] = state[category].filter(item => item.id !== id);
+      saveState();
+      renderCaregiver();
+      renderHomeMeta();
+    }
+
+    function addFamilyContact() {
+      const nameEl = document.getElementById("in-fam-name");
+      const phoneEl = document.getElementById("in-fam-phone");
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      if (!name || !phone) return;
+
+      state.family.push({ id: Date.now(), name, phone });
+      nameEl.value = "";
+      phoneEl.value = "";
+      saveState();
+      renderCaregiver();
+      renderHomeMeta();
+    }
+
+    function removeFamilyContact(id) {
+      state.family = state.family.filter(c => c.id !== id);
+      saveState();
+      renderCaregiver();
+      renderHomeMeta();
+    }
+
+    function checkMedicationReminders() {
+      if (!state.session) return;
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      const nowTs = Date.now();
+
+      for (const med of state.meds) {
+        if (med.done) continue;
+        const isScheduledNow = med.meta === hhmm && !notifiedToday[`${med.id}-${hhmm}`];
+        const isSnoozeDue = med.snoozedUntil && nowTs >= med.snoozedUntil;
+
+        if (isScheduledNow || isSnoozeDue) {
+          notifiedToday[`${med.id}-${hhmm}`] = true;
+          currentAlertMedId = med.id;
+          document.getElementById("med-alert-text").textContent = `${med.title} (${med.meta})`;
+          document.getElementById("med-alert-banner").classList.remove("hidden");
+          playGentleChime();
+          break;
+        }
+      }
+    }
+
+    function confirmAlertMed() {
+      if (!currentAlertMedId) return;
+      toggleDone("meds", currentAlertMedId);
+    }
+
+    function snoozeAlertMed() {
+      if (!currentAlertMedId) return;
+      state.meds = state.meds.map(m =>
+        m.id === currentAlertMedId ? { ...m, snoozedUntil: Date.now() + 10 * 60 * 1000 } : m
+      );
+      currentAlertMedId = null;
+      document.getElementById("med-alert-banner").classList.add("hidden");
+      saveState();
+    }
+
+    function renderHomeMeta() {
+      const pendingMeds = state.meds.filter(m => !m.done).length;
+      document.getElementById("badge-meds").textContent = `${pendingMeds} pendente${pendingMeds === 1 ? "" : "s"}`;
+      document.getElementById("badge-appointments").textContent = `${state.appointments.length} agendada${state.appointments.length === 1 ? "" : "s"}`;
+      document.getElementById("badge-tasks").textContent = `${state.tasks.filter(t => !t.done).length} pendente${state.tasks.filter(t => !t.done).length === 1 ? "" : "s"}`;
+      document.getElementById("badge-activities").textContent = `${state.activities.filter(a => !a.done).length} hoje`;
+      document.getElementById("badge-family").textContent = `${state.family.length} contato${state.family.length === 1 ? "" : "s"}`;
+
+      const latestFeeling = state.feelingsHistory[0];
+      document.getElementById("badge-feeling").textContent = latestFeeling ? `${latestFeeling.emoji} ${latestFeeling.label}` : "Registrar";
+
+      const nextMed = state.meds.find(m => !m.done);
+      const nextTask = state.tasks.find(t => !t.done);
+      const nextUpEl = document.getElementById("next-up-text");
+      if (nextMed) {
+        nextUpEl.textContent = `💊 ${nextMed.meta} — ${nextMed.title}`;
+      } else if (nextTask) {
+        nextUpEl.textContent = `📋 ${nextTask.title}`;
+      } else {
+        nextUpEl.textContent = "Tudo em dia por aqui ✨";
+      }
+    }
+
+    function renderDetail() {
+      const titleEl = document.getElementById("detail-title");
+      const bodyEl = document.getElementById("detail-body");
+      bodyEl.innerHTML = "";
+
+      if (activeSection === "feeling") {
+        titleEl.textContent = "😄 Como me sinto";
+        document.getElementById("header-title").textContent = "Como me sinto";
+
+        const latest = state.feelingsHistory[0];
+        const grid = document.createElement("div");
+        grid.className = "feeling-grid";
+        FEELINGS.forEach(f => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn feeling-btn" + (latest?.label === f.label ? " active" : "");
+          btn.textContent = `${f.emoji} ${f.label}`;
+          btn.onclick = () => setFeeling(f.emoji, f.label);
+          grid.appendChild(btn);
+        });
+
+        const status = document.createElement("p");
+        status.className = "muted";
+        status.textContent = latest
+          ? `Último registro hoje às ${latest.time}: ${latest.emoji} ${latest.label}`
+          : "Toque em uma opção para avisar como você está.";
+
+        bodyEl.appendChild(grid);
+        bodyEl.appendChild(status);
+        return;
+      }
+
+      if (activeSection === "family") {
+        titleEl.textContent = "🧑‍🧑‍🧒‍🧒 Família";
+        document.getElementById("header-title").textContent = "Família";
+
+        if (!state.family.length) {
+          bodyEl.innerHTML = `<p class="muted">Nenhum contato cadastrado. Vá em Cuidador para adicionar.</p>`;
+          return;
+        }
+
+        const stack = document.createElement("div");
+        stack.className = "list-stack";
+        state.family.forEach(c => {
+          const cleanPhone = c.phone.replace(/\D/g, "");
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `
+            <div>
+              <strong>${c.name}</strong>
+              <div class="muted">${c.phone}</div>
+            </div>
+            <a class="btn btn-primary" href="tel:${cleanPhone}">📞 Ligar</a>
+          `;
+          stack.appendChild(row);
+        });
+        bodyEl.appendChild(stack);
+        return;
+      }
+
+      const config = {
+        meds: { title: "💊 Medicamentos", action: "Tomado" },
+        appointments: { title: "🩺 Consultas", action: "Confirmado" },
+        tasks: { title: "📋 Tarefas", action: "Feito" },
+        activities: { title: "🏃 Atividades", action: "Concluído" }
+      }[activeSection];
+
+      if (!config) return;
+      titleEl.textContent = config.title;
+      document.getElementById("header-title").textContent = config.title;
+
+      const list = state[activeSection];
+      if (!list.length) {
+        bodyEl.innerHTML = `<p class="muted">Nenhum item cadastrado no momento.</p>`;
+        return;
+      }
+
+      const stack = document.createElement("div");
+      stack.className = "list-stack";
+      list.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-item" + (item.done ? " done" : "");
+        row.innerHTML = `
+          <div>
+            <strong>${item.title}</strong>
+            <div class="muted">${item.meta}</div>
+          </div>
+          <button class="btn" type="button" onclick="toggleDone('${activeSection}', ${item.id})">
+            ${item.done ? "✓ " + config.action : config.action}
+          </button>
+        `;
+        stack.appendChild(row);
+      });
+      bodyEl.appendChild(stack);
+    }
+
+    function renderCaregiver() {
+      document.getElementById("cg-account-info").textContent =
+        `Cuidador logado: ${state.session?.user || "-"} • Pessoa cuidada: ${state.caredName} • PIN atual: ${state.caredPin}`;
+
+      const feelingBox = document.getElementById("cg-feeling-history");
+      feelingBox.innerHTML = "";
+      if (!state.feelingsHistory.length) {
+        feelingBox.innerHTML = `<div class="muted">Nenhum registro ainda.</div>`;
+      } else {
+        state.feelingsHistory.slice(0, 4).forEach(f => {
+          const div = document.createElement("div");
+          div.className = "list-item";
+          div.innerHTML = `<strong>${f.emoji} ${f.label}</strong><span class="muted">${f.time}</span>`;
+          feelingBox.appendChild(div);
+        });
+      }
+
+      ["meds", "appointments", "tasks", "activities"].forEach(cat => {
+        const container = document.getElementById(`cg-list-${cat}`);
+        container.innerHTML = "";
+        state[cat].forEach(item => {
+          const row = document.createElement("div");
+          row.className = "list-item" + (item.done ? " done" : "");
+          row.innerHTML = `
+            <div>
+              <strong>${item.title}</strong>
+              <div class="muted">${item.meta} • ${item.done ? "Concluído" : "Pendente"}</div>
+            </div>
+            <button class="btn" type="button" onclick="removeEntry('${cat}', ${item.id})">Excluir</button>
+          `;
+          container.appendChild(row);
+        });
+      });
+
+      const famContainer = document.getElementById("cg-list-family");
+      famContainer.innerHTML = "";
+      state.family.forEach(c => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <div>
+            <strong>${c.name}</strong>
+            <div class="muted">${c.phone}</div>
+          </div>
+          <button class="btn" type="button" onclick="removeFamilyContact(${c.id})">Excluir</button>
+        `;
+        famContainer.appendChild(row);
+      });
+    }
+
+    applyAccessibility();
+    enterApp();
+    checkMedicationReminders();
+    setInterval(checkMedicationReminders, 20000);
+  </script>
+</body>
+</html>
